@@ -1,5 +1,6 @@
 
 const User = require('../models/user.model');
+const generateToken = require('../utils/generateToken');
 
 // שגיאה עם קוד סטטוס
 const createError = (message, status) => {
@@ -23,7 +24,7 @@ const signUp = async (req, res, next) => {
     try {
         const { name, email, phone, password } = req.body;
         const newUser = await User.create({ name, email, phone, password });
-        res.status(201).json(newUser);
+        res.status(201).json({ user: newUser, token: generateToken(newUser) });
     } catch (error) {
         // 11000 = הערך כבר קיים (האימייל תפוס)
         if (error.code === 11000) {
@@ -46,7 +47,7 @@ const login = async (req, res, next) => {
             return next(createError('אימייל או סיסמה שגויים', 401));
         }
 
-        res.json(user);
+        res.json({ user, token: generateToken(user) });
     } catch (error) {
         next(error);
     }
