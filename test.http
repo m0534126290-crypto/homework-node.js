@@ -1,5 +1,0 @@
-### כל הספרים
-GET http://localhost:3000/books
-
-### ספר אחד
-GET http://localhost:3000/books/2
