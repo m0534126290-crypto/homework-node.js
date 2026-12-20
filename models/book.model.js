@@ -10,7 +10,8 @@ const bookSchema = new mongoose.Schema({
         email: String
     },
     isBorrowed: { type: Boolean, default: false },
-    borrowDate: { type: Date, default: null }
+    borrowDate: { type: Date, default: null },
+    image: { type: String, default: null }
 });
 
 module.exports = mongoose.model('Book', bookSchema);

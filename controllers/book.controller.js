@@ -102,4 +102,20 @@ const returnBook = async (req, res, next) => {
     }
 };
 
-module.exports = { getAllBooks, getBookById, addBook, updateBook, deleteBook, borrowBook, returnBook };
+// העלאת תמונה לספר
+const uploadBookImage = async (req, res, next) => {
+    try {
+        if (!req.file) return next(createError('לא נשלח קובץ תמונה', 400));
+
+        const book = await Book.findById(req.params.id);
+        if (!book) return next(createError('הספר לא נמצא', 404));
+
+        book.image = `/images/${req.file.filename}`;
+        await book.save();
+        res.json(book);
+    } catch (error) {
+        next(error);
+    }
+};
+
+module.exports = { getAllBooks, getBookById, addBook, updateBook, deleteBook, borrowBook, returnBook, uploadBookImage };
