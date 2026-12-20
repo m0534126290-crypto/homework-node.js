@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const bookRouter = require('./routes/book.route');
 const userRouter = require('./routes/user.route');
@@ -5,9 +6,10 @@ const cors = require('cors');
 const morgan = require('morgan');
 const { addCurrentDate, printDate } = require('./middlewares/date.middleware');
 const { notFound, errorHandler } = require('./middlewares/error.middleware');
+const connectDB = require('./config/db');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(cors());
@@ -23,6 +25,7 @@ app.use('/books', bookRouter);
 app.use('/users', userRouter);
 app.use(notFound);
 app.use(errorHandler);
+connectDB();
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);

@@ -6,8 +6,11 @@ const notFound = (req, res, next) => {
 };
 
 // טיפול בכל השגיאות
+// טיפול בכל השגיאות
 const errorHandler = (err, req, res, next) => {
-    const status = err.status || 500;
+    // מזהה לא תקין או נתונים שלא עומדים בתבנית = בקשה לא תקינה
+    const isBadRequest = err.name === 'CastError' || err.name === 'ValidationError';
+    const status = err.status || (isBadRequest ? 400 : 500);
     res.status(status).json({ error: err.message || 'שגיאה בשרת', status });
 };
 
