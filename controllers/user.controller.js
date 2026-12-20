@@ -1,41 +1,55 @@
-const { users } = require('../db');
 
-// מחזיר את המשתמש בלי הסיסמה
-const hidePassword = ({ password, ...rest }) => rest;
+const User = require('../models/user.model');
+
+// שגיאה עם קוד סטטוס
+const createError = (message, status) => {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+};
 
 // כל המשתמשים
-const getAllUsers = (req, res) => {
-    res.json(users.map(hidePassword));
+const getAllUsers = async (req, res, next) => {
+    try {
+        const users = await User.find();
+        res.json(users);
+    } catch (error) {
+        next(error);
+    }
 };
 
 // הרשמה
-const signUp = (req, res) => {
-    const { name, email, password } = req.body;
-
-    if (!name || !email || !password) {
-        return res.status(400).json({ message: 'חסרים פרטים להרשמה' });
+const signUp = async (req, res, next) => {
+    try {
+        const { name, email, phone, password } = req.body;
+        const newUser = await User.create({ name, email, phone, password });
+        res.status(201).json(newUser);
+    } catch (error) {
+        // 11000 = הערך כבר קיים (האימייל תפוס)
+        if (error.code === 11000) {
+            return next(createError('האימייל כבר רשום', 409));
+        }
+        next(error);
     }
-    if (users.some((u) => u.email === email)) {
-        return res.status(409).json({ message: 'האימייל כבר רשום' });
-    }
-
-    const id = Math.max(0, ...users.map((u) => u.id)) + 1;
-    const newUser = { id, name, email, password };
-    users.push(newUser);
-
-    res.status(201).json(hidePassword(newUser));
 };
 
 // התחברות
-const login = (req, res) => {
-    const { email, password } = req.body;
-    const user = users.find((u) => u.email === email && u.password === password);
+const login = async (req, res, next) => {
+    try {
+        const { email, password } = req.body;
+        if (!email || !password) {
+            return next(createError('יש להזין אימייל וסיסמה', 400));
+        }
 
-    if (!user) {
-        return res.status(401).json({ message: 'אימייל או סיסמה שגויים' });
+        const user = await User.findOne({ email: email.toLowerCase() });
+        if (!user || !(await user.comparePassword(password))) {
+            return next(createError('אימייל או סיסמה שגויים', 401));
+        }
+
+        res.json(user);
+    } catch (error) {
+        next(error);
     }
-
-    res.json(hidePassword(user));
 };
 
 module.exports = { getAllUsers, signUp, login };
