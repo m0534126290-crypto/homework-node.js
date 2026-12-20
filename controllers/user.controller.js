@@ -53,4 +53,47 @@ const login = async (req, res, next) => {
     }
 };
 
-module.exports = { getAllUsers, signUp, login };
+// משתמשת אחת לפי מזהה
+const getUserById = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id);
+        if (!user) return next(createError('המשתמשת לא נמצאה', 404));
+        res.json(user);
+    } catch (error) {
+        next(error);
+    }
+};
+
+// עדכון פרטי משתמשת (בלי סיסמה ובלי תפקיד)
+const updateUser = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id);
+        if (!user) return next(createError('המשתמשת לא נמצאה', 404));
+
+        const { name, email, phone } = req.body;
+        if (name !== undefined) user.name = name;
+        if (email !== undefined) user.email = email;
+        if (phone !== undefined) user.phone = phone;
+
+        await user.save();
+        res.json(user);
+    } catch (error) {
+        if (error.code === 11000) {
+            return next(createError('האימייל כבר רשום', 409));
+        }
+        next(error);
+    }
+};
+
+// מחיקת משתמשת
+const deleteUser = async (req, res, next) => {
+    try {
+        const user = await User.findByIdAndDelete(req.params.id);
+        if (!user) return next(createError('המשתמשת לא נמצאה', 404));
+        res.json({ message: 'המשתמשת נמחקה' });
+    } catch (error) {
+        next(error);
+    }
+};
+
+module.exports = { getAllUsers, signUp, login, getUserById, updateUser, deleteUser };

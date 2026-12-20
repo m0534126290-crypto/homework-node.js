@@ -31,4 +31,12 @@ const checkAdmin = (req, res, next) => {
     next();
 };
 
-module.exports = { checkAuth, checkAdmin };
+// מותר רק למשתמשת עצמה (לפי המזהה בכתובת) או למנהלת
+const checkSelfOrAdmin = (req, res, next) => {
+    if (req.user.role === 'admin' || req.user.id === req.params.id) {
+        return next();
+    }
+    next(createError('אין הרשאה לבצע פעולה עבור משתמשת אחרת', 403));
+};
+
+module.exports = { checkAuth, checkAdmin, checkSelfOrAdmin };
